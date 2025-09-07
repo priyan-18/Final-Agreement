@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agreement Generator - AI-Powered Legal Documents</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText">Processing...</p>
+            <div class="ai-indicator hidden" id="aiIndicator">
+                <i class="fas fa-robot"></i>
+                <span>AI is generating content...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <!-- Login Page -->
+        <div class="auth-page active" id="loginPage">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h1>Agreement Generator</h1>
+                    <p>AI-Powered Legal Document Platform</p>
+                    <div class="ai-badge">
+                        <i class="fas fa-robot"></i>
+                        <span>OpenAI Integrated</span>
+                    </div>
+                </div>
+
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername" class="form-label">Username</label>
+                        <input type="text" id="loginUsername" class="form-control" placeholder="Enter username"
+                            value="admin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword" class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter password"
+                            value="admin123" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" onclick="showSignupPage()">Sign up</a></p>
+                    <div class="demo-creds">
+                        <p><strong>Demo Accounts:</strong></p>
+                        <p>admin / admin123</p>
+                        <p>demo / demo123</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div class="auth-page" id="signupPage">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1>Create Account</h1>
+                    <p>Join our platform today</p>
+                </div>
+
+                <form class="auth-form" id="signupForm">
+                    <div class="form-group">
+                        <label for="signupUsername" class="form-label">Username</label>
+                        <input type="text" id="signupUsername" class="form-control" placeholder="Choose username"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupEmail" class="form-label">Email</label>
+                        <input type="email" id="signupEmail" class="form-control" placeholder="Enter email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupMobile" class="form-label">Mobile</label>
+                        <input type="tel" id="signupMobile" class="form-control" placeholder="Enter mobile number"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPassword" class="form-label">Password</label>
+                        <input type="password" id="signupPassword" class="form-control" placeholder="Create password"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Sign Up
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="showLoginPage()">Login</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- OTP Verification Page -->
+        <div class="auth-page" id="otpPage">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h1>Verify OTP</h1>
+                    <p>Enter the OTP sent to your email</p>
+                </div>
+
+                <form class="auth-form" id="otpForm">
+                    <div class="form-group">
+                        <label for="otpCode" class="form-label">OTP Code</label>
+                        <input type="text" id="otpCode" class="form-control" placeholder="Enter 6-digit OTP"
+                            maxlength="6" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i>
+                        Verify OTP
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Use OTP: <strong>123456</strong> for demo</p>
+                    <p><a href="#" onclick="showLoginPage()">Back to Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container hidden" id="appContainer">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1><i class="fas fa-file-contract"></i> Agreement Generator</h1>
+                    <div class="ai-status">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Ready</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-menu">
+                        <span class="username" id="currentUsername">User</span>
+                        <button class="btn btn-outline btn-sm" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Tabs -->
+        <div class="dashboard-tabs">
+            <button class="tab-btn active" onclick="switchTab('all')">
+                <i class="fas fa-th-large"></i>
+                All Agreements
+            </button>
+            <button class="tab-btn" onclick="switchTab('pending')">
+                <i class="fas fa-clock"></i>
+                Pending <span class="badge" id="pendingCount">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('sent')">
+                <i class="fas fa-paper-plane"></i>
+                Sent <span class="badge" id="sentCount">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('signed')">
+                <i class="fas fa-check-circle"></i>
+                Signed <span class="badge" id="signedCount">0</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- All Agreements Tab -->
+            <div class="tab-content active" id="allTab">
+                <div class="create-section">
+                    <h2>Create AI-Powered Agreements</h2>
+                    <p>Choose an agreement type to generate professional legal documents with AI</p>
+                </div>
+
+                <div class="agreement-types-grid">
+                    <div class="agreement-type-card" onclick="openCreator('rental')">
+                        <div class="card-icon rental">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h3>Rental Agreement</h3>
+                        <p>Property rental contracts with legal compliance</p>
+                        <div class="card-badge">
+                            <i class="fas fa-robot"></i>
+                            AI Powered
+                        </div>
+                    </div>
+
+                    <div class="agreement-type-card" onclick="openCreator('service')">
+                        <div class="card-icon service">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h3>Service Agreement</h3>
+                        <p>Professional service contracts and consulting</p>
+                        <div class="card-badge">
+                            <i class="fas fa-robot"></i>
+                            AI Powered
+                        </div>
+                    </div>
+
+                    <div class="agreement-type-card" onclick="openCreator('sale')">
+                        <div class="card-icon sale">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3>Sale Agreement</h3>
+                        <p>Buy and sell contracts for goods and services</p>
+                        <div class="card-badge">
+                            <i class="fas fa-robot"></i>
+                            AI Powered
+                        </div>
+                    </div>
+
+                    <div class="agreement-type-card" onclick="openCreator('nda')">
+                        <div class="card-icon nda">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>NDA Agreement</h3>
+                        <p>Non-disclosure and confidentiality agreements</p>
+                        <div class="card-badge">
+                            <i class="fas fa-robot"></i>
+                            AI Powered
+                        </div>
+                    </div>
+
+                    <div class="agreement-type-card" onclick="openCreator('custom')">
+                        <div class="card-icon custom">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <h3>Custom Agreement</h3>
+                        <p>Tailored agreements for specific needs</p>
+                        <div class="card-badge">
+                            <i class="fas fa-robot"></i>
+                            AI Powered
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Tabs -->
+            <div class="tab-content" id="pendingTab">
+                <div class="empty-state">
+                    <i class="fas fa-clock"></i>
+                    <h3>No Pending Agreements</h3>
+                    <p>Create your first AI-powered agreement to get started</p>
+                    <button class="btn btn-primary" onclick="switchTab('all')">
+                        <i class="fas fa-plus"></i>
+                        Create Agreement
+                    </button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="sentTab">
+                <div class="empty-state">
+                    <i class="fas fa-paper-plane"></i>
+                    <h3>No Sent Agreements</h3>
+                    <p>Send agreements to recipients for approval</p>
+                </div>
+            </div>
+
+            <div class="tab-content" id="signedTab">
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>No Signed Agreements</h3>
+                    <p>Completed agreements will appear here</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Agreement Creator Modal -->
+    <div class="modal hidden" id="creatorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create Agreement</h2>
+                <button class="modal-close" onclick="closeCreator()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Form Fields -->
+                <div class="form-section">
+                    <h3>Agreement Details</h3>
+                    <div class="form-grid" id="formFields">
+                        <!-- Dynamic form fields will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- AI Generation -->
+                <div class="ai-section">
+                    <div class="ai-info">
+                        <i class="fas fa-robot"></i>
+                        <span>AI will generate professional legal content based on your inputs</span>
+                    </div>
+                    <button class="btn btn-primary btn-ai" onclick="generateWithAI()">
+                        <i class="fas fa-robot"></i>
+                        Generate with AI
+                    </button>
+                    <button class="btn btn-outline" onclick="translateToTamil()" id="translateBtn" disabled>
+                        <i class="fas fa-language"></i>
+                        Translate to Tamil
+                    </button>
+                </div>
+
+                <!-- Content Editor -->
+                <div class="editor-section">
+                    <h3>Agreement Content</h3>
+                    <div class="editor-toolbar">
+                        <span class="content-status" id="contentStatus">No content generated</span>
+                        <div class="editor-actions">
+                            <button class="btn btn-sm btn-outline" onclick="copyContent()">
+                                <i class="fas fa-copy"></i>
+                                Copy
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="previewContent()">
+                                <i class="fas fa-eye"></i>
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="agreementContent"
+                        placeholder="Agreement content will appear here after AI generation..."></textarea>
+                </div>
+
+                <!-- File Upload -->
+                <div class="upload-section">
+                    <h3>Supporting Documents</h3>
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-upload"></i>
+                        <p>Click to upload files (PDF, PNG, JPG, JPEG)</p>
+                        <small>Maximum 10MB per file</small>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg" hidden>
+                    </div>
+                    <div class="uploaded-files" id="uploadedFiles"></div>
+                </div>
+
+                <!-- Recipients -->
+                <div class="recipients-section">
+                    <h3>Send to Recipients</h3>
+                    <div class="recipient-input">
+                        <input type="email" id="recipientEmail" placeholder="Enter recipient email">
+                        <button class="btn btn-sm btn-primary" onclick="addRecipient()">
+                            <i class="fas fa-plus"></i>
+                            Add
+                        </button>
+                    </div>
+                    <div class="recipients-list" id="recipientsList"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="modal-actions">
+                    <button class="btn btn-outline" onclick="closeCreator()">Cancel</button>
+                    <button class="btn btn-success" onclick="sendAgreement()" id="sendBtn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                        Send Agreement
+                    </button>
+                    <button class="btn btn-primary" onclick="downloadPDF()" id="downloadBtn" disabled>
+                        <i class="fas fa-download"></i>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

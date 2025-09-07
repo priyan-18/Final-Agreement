@@ -1,0 +1,32 @@
+{
+    "name": "agreement-generator",
+    "version": "1.0.0",
+    "description": "AI-Powered Legal Document Generator with Tamil Translation",
+    "main": "backend/app.py",
+    "scripts": {
+        "start": "cd backend && python app.py",
+        "dev": "cd backend && python app.py",
+        "install-deps": "cd backend && pip install -r requirements.txt",
+        "setup": "cd backend && python -m venv venv"
+    },
+    "keywords": [
+        "legal-documents",
+        "ai-generation",
+        "tamil-translation",
+        "openai",
+        "flask",
+        "agreement-generator"
+    ],
+    "author": "Agreement Generator Team",
+    "license": "MIT",
+    "engines": {
+        "python": ">=3.8.0"
+    },
+    "dependencies": {
+        "flask": "^2.3.3",
+        "flask-cors": "^4.0.0",
+        "python-dotenv": "^1.0.0",
+        "openai": "^0.28.1",
+        "requests": "^2.31.0"
+    }
+}
